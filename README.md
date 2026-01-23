@@ -9,7 +9,6 @@ This repository contains code and data for engineering TEM-52 β-lactamase varia
 ## Key Features
 
 - **CNN-based Negative Filter**: Predicts activity toward undesired substrate (AMP) from sequence
-- **NGS Data Processing**: Pipeline for processing selection data from Illumina MiSeq
 - **Enrichment Score Calculation**: Quantifies variant fitness under antibiotic selection
 
 ## Method
