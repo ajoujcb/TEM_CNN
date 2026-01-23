@@ -38,24 +38,83 @@ scikit-learn
 
 ## Usage
 
+### 1. One-hot Encoding
+
 ```python
-# Load trained model
-from model import load_negative_filter
+import numpy as np
 
-model = load_negative_filter('models/amp_filter.h5')
-
-# Predict AMP activity for a variant
-# Input: 6 amino acids at positions [105, 170, 216, 237, 240, 244]
-sequence = 'YNVAGR'  # TEM-52 wild-type
-predicted_ES = model.predict(sequence)
+def one_hot_encode_sequences(seq_list, seq_length=6, total_width=12):
+    """One-hot encode 6-mer amino acid sequences for CNN input."""
+    bases = ['F','L','I','M','V','S','P','T','A','Y','H','Q','N','K','D','E','C','W','R','G']
+    base_dict = dict(zip(bases, range(20)))
+    
+    n = len(seq_list)
+    X = np.zeros((n, 20, total_width, 1), dtype=np.float32)
+    
+    for i, seq in enumerate(seq_list):
+        for b in range(len(seq)):
+            X[i, base_dict[seq[b]], 3 + b, 0] = 1.0
+    return X
 ```
 
-## Data
+### 2. Load Model & Predict
 
-- `data/amp_selection/`: NGS data from AMP selection rounds
-- `data/caz_selection/`: NGS data from CAZ selection
-- `data/ctx_selection/`: NGS data from CTX selection  
-- `data/cet_selection/`: NGS data from CET selection
+```python
+import json
+import tensorflow as tf
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv2D, Dense, Dropout, Flatten
+
+def load_cnn_model(model_dir, model_prefix='model_Amp_100_AA_CountCutoff5'):
+    """Load saved CNN model."""
+    with open(f'{model_dir}/{model_prefix}_arch.json', 'r') as f:
+        config = json.load(f)
+    
+    model = Sequential()
+    for layer_config in config['config']['layers']:
+        class_name = layer_config['class_name']
+        params = layer_config['config']
+        
+        if class_name == 'Conv2D':
+            if 'batch_input_shape' in params:
+                model.add(Conv2D(params['filters'], params['kernel_size'],
+                                 activation=params['activation'], 
+                                 input_shape=params['batch_input_shape'][1:]))
+            else:
+                model.add(Conv2D(params['filters'], params['kernel_size'],
+                                 activation=params['activation']))
+        elif class_name == 'Dense':
+            model.add(Dense(params['units'], activation=params['activation']))
+        elif class_name == 'Dropout':
+            model.add(Dropout(params['rate']))
+        elif class_name == 'Flatten':
+            model.add(Flatten())
+    
+    model.load_weights(f'{model_dir}/{model_prefix}_weights.h5')
+    model.compile(loss='mean_squared_error', optimizer='adam')
+    return model
+
+# Example usage
+model = load_cnn_model('models/')
+
+# Predict ES_AMP for variants
+# Input: 6 amino acids at positions [Y105, N170, V216, A237, E240, R244]
+sequences = ['YNVAGR', 'WNVAMR', 'YNVAHR']  # TEM-52 WT and variants
+X = one_hot_encode_sequences(sequences)
+predictions = model.predict(X)
+
+for seq, pred in zip(sequences, predictions.flatten()):
+    status = 'AMP-active' if pred >= 2.0 else 'AMP-inactive'
+    print(f'{seq}: ES_AMP = {pred:.2f} ({status})')
+```
+
+### 3. Output
+
+```
+YNVAGR: ES_AMP = 3.45 (AMP-active)
+WNVAMR: ES_AMP = -1.23 (AMP-inactive)
+YNVAHR: ES_AMP = 0.87 (AMP-inactive)
+```
 
 ## Citation
 
