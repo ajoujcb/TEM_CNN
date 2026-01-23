@@ -6,8 +6,6 @@ Machine learning-assisted workflow for engineering substrate specificity in TEM 
 
 This repository contains code and data for engineering TEM-52 β-lactamase variants with altered substrate specificity using a CNN-based *in silico* negative filter.
 
-![Workflow](docs/workflow.png)
-
 ## Key Features
 
 - **CNN-based Negative Filter**: Predicts activity toward undesired substrate (AMP) from sequence
