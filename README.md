@@ -111,9 +111,9 @@ for seq, pred in zip(sequences, predictions.flatten()):
 ### 3. Output
 
 ```
-YNVAGR: ES_AMP = 3.45 (AMP-active)
-WNVAMR: ES_AMP = -1.23 (AMP-inactive)
-YNVAHR: ES_AMP = 0.87 (AMP-inactive)
+YNVAGR: ES_AMP = 4.60 (AMP-active)
+WNVAMR: ES_AMP = 6.07 (AMP-active)
+YNVAHR: ES_AMP = 5.19 (AMP-active)
 ```
 
 ## Citation
