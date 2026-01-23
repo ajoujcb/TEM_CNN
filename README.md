@@ -134,3 +134,4 @@ MIT License
 - Tae Hyeon Yoo (taehyeonyoo@ajou.ac.kr)
 
 Department of Molecular Science and Technology, Ajou University
+College of Advanced Bio-convergence Engineering, Ajou University
