@@ -118,7 +118,7 @@ YNVAHR: ES_AMP = 5.19 (AMP-active)
 ## Citation
 
 ```
-Park YS*, Jeong CB*, Kim M, Kim D, Park D*, Yoo TH*. 
+Park YS*, Jeong CB, Kim M, Kim D, Park D*, Yoo TH*. 
 Machine learning-assisted engineering of substrate-specific β-lactamases.
 ```
 
